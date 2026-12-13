@@ -1,5 +1,6 @@
 #!/bin/bash
-# doppler-karte.sh: UIMAGE und INITRD für die Karte nach techo5/out/image bauen (Kernel aus build/out/linux74cf)
+# doppler-karte.sh: UIMAGE und INITRD nach techo5/out/image bauen (Kernel aus build/out/linux74cf).
+# UIMAGE startet von der Karte, UIMAGE-intern von main-A auf der eMMC.
 set -eo pipefail
 cd "$(dirname "$0")/.."
 K=build/out/linux74cf O=techo5/out/image T=techo5/techo5-dot/tools/linux
@@ -18,4 +19,9 @@ cp $K/ZIMAGE $O/ZIMAGE; cp $K/omap3-echo-m.dtb $O/m.dtb; cp $O/m.dtb $O/sd.dtb
 fdtput -t x $O/sd.dtb /chosen linux,initrd-end 0x86400000
 python3 tools/mkuimage.py $O/ZIMAGE $O/sd.dtb $W/kopf techo5-doppler
 cat $W/kopf $O/ZIMAGE $O/sd.dtb > $O/UIMAGE
+cp $O/sd.dtb $W/intern.dtb
+fdtput -t s $W/intern.dtb /chosen bootargs "$(fdtget $O/sd.dtb /chosen bootargs) techo5.disk=main-A"
+python3 tools/mkuimage.py $O/ZIMAGE $W/intern.dtb $W/kopf techo5-doppler
+cat $W/kopf $O/ZIMAGE $W/intern.dtb > $O/UIMAGE-intern
+cp $W/initrd.cpio $O/initrd.cpio
 ls -la $O

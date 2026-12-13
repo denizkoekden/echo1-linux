@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /*
- * codec an|mic|dac|aus|pins: Audio-Codecs des Echo 1 fuer den DSP einrichten (Registerfolge wie Amazons Kernel 2.6.37,
+ * codec an|mic|dac|laut|still|zustand|aus|pins: Audio-Codecs des Echo 1 fuer den DSP einrichten (Registerfolge wie Amazons Kernel 2.6.37,
  * prepare-Funktionen aus der Disassembly abgelesen). ADC A liefert BCLK/WCLK fuer McBSP1 (16 kHz, 8 Slots),
- * der DAC BCLK/WCLK fuer McBSP2 (48 kHz). Der Verstaerker (gpio_129) wird hier nicht angefasst.
+ * der DAC BCLK/WCLK fuer McBSP2 (48 kHz). Nach an/dac bleibt der DAC stumm, erst laut schaltet ihn nach
+ * einer Pruefung auf. Der Verstaerker (gpio_129) wird hier nicht angefasst.
  * Assisted-by: Claude:claude-opus-5-5
  */
 #include <errno.h>
@@ -111,6 +112,26 @@ static void adc_reset(void)	/* gpio_85 */
 	*clr = 1 << 21; usleep(300);
 	*set = 1 << 21; usleep(1000);
 }
+static void dac_res(int reset)	/* gpio_74, aktiv low; immer treiben, der Pin haengt sonst in der Luft */
+{
+	*map(reset ? 0x49052090 : 0x49052094) = 1 << 10;
+	*map(0x49052034) &= ~(1u << 10);
+}
+static int lies(int page, int reg)
+{
+	w(0, page, 0, page);
+	return r(0, reg);
+}
+/* Wie viele Register weichen von dem ab, was lautsprecher() schreibt? 0 = Chip ist seit unserem letzten Reset versorgt */
+static int abweichung(int tabelle)	/* die Tabelle ist nur lesbar, solange der DAC aus ist */
+{
+	static const struct wr fest[] = { {0,27,77}, {0,13,0}, {0,14,128}, {0,52,20}, {0,60,2}, {0,67,23}, {0,82,17}, {0,6,5}, {1,1,8}, {1,10,51} };
+	unsigned i; int n = 0;
+
+	for (i = 0; i < sizeof(fest) / sizeof(*fest); i++) n += lies(fest[i].page, fest[i].reg) != fest[i].val;
+	for (i = 0; tabelle && i < sizeof(dac_tab) / sizeof(*dac_tab); i++) n += lies(dac_tab[i].page, dac_tab[i].reg) != dac_tab[i].val;
+	return n;
+}
 static void mikrofone(void)
 {
 	enum { P = 1, J = 5, D = 1200, AOSR = 128, NADC = 8, MADC = 6, BCLKN = 3 };
@@ -149,12 +170,24 @@ static void mikrofone(void)
 	for (d = 1; d < 5; d++) w(d, 0, 28, slot[d]);
 	for (d = 1; d < 5; d++) w(d, 0, 53, 18);	/* DOUT ein */
 }
-static void lautsprecher(void)
+/* Ausgang auf 0 fahren, knallt am Ende: nur wenn ein Reset wirklich sein muss */
+static void runter(void)
+{
+	w(0, 0, 64, 12);
+	w(0, 1, 2, 9);
+	if (r(0, 9) & 0x30) { usleep(1000000); w(0, 1, 9, 0); }
+}
+/* Erst die Ausgangsstufe, dann die Referenz: so folgt ihr der Ausgang langsam. Andersherum knallt es */
+static void hoch(void)
+{
+	w(0, 1, 20, 0); w(0, 1, 123, 0); w(0, 1, 9, 48);
+	w(0, 1, 2, 1); usleep(1500000);
+}
+/* Takte einstellen; die Teiler fuer DAC und ADC schaltet erst lautsprecher() ein */
+static void dac_takte(void)
 {
 	enum { P = 1, J = 5, D = 1200, DOSR = 128, NDAC = 2, MDAC = 8, AOSR = 128, NADC = 2, MADC = 8, BCLKN = 4 };
-	unsigned i;
 
-	w(0, 0, 1, 1); usleep(20000);
 	w(0, 0, 27, 77); w(0, 0, 29, 8); w(0, 0, 33, 0); w(0, 0, 4, 3); w(0, 0, 5, 0);
 	w(0, 0, 11, 0); w(0, 0, 12, 0); w(0, 0, 18, 0); w(0, 0, 19, 0); w(0, 0, 30, 0);
 	w(0, 0, 13, DOSR >> 8); w(0, 0, 14, DOSR & 255); w(0, 0, 20, AOSR);
@@ -162,14 +195,101 @@ static void lautsprecher(void)
 	w(0, 0, 11, NDAC | 0x80); w(0, 0, 18, NADC | 0x80); w(0, 0, 11, NDAC); w(0, 0, 18, NADC);
 	w(0, 0, 12, MDAC | 0x80); w(0, 0, 19, MADC | 0x80); w(0, 0, 30, BCLKN | 0x80);
 	w(0, 0, 6, J); w(0, 0, 7, D >> 8); w(0, 0, 8, D & 255); w(0, 0, 5, P << 4 | 0x81);
-	w(0, 0, 53, 16); w(0, 0, 60, 2); w(0, 1, 1, 8); w(0, 1, 2, 1); w(0, 1, 51, 104); usleep(10000);
-	w(0, 0, 48, 65); w(0, 0, 52, 20); w(0, 0, 56, 0); w(0, 0, 67, 23); w(0, 0, 82, 17);
-	for (i = 0; i < sizeof(dac_tab) / sizeof(*dac_tab); i++)
-		w(0, dac_tab[i].page, dac_tab[i].reg, dac_tab[i].val);
-	w(0, 1, 9, 0); w(0, 1, 20, 41); w(0, 1, 10, 51); w(0, 1, 12, 8); w(0, 1, 13, 8);
-	w(0, 0, 65, 0); w(0, 0, 66, 0); w(0, 1, 16, 0); w(0, 1, 17, 0); w(0, 1, 9, 48);
-	w(0, 0, 18, NADC | 0x80); w(0, 0, 11, NDAC | 0x80); w(0, 0, 63, 213); usleep(100000);
-	w(0, 0, 28, 1); w(0, 0, 53, 18); w(0, 0, 64, 0);	/* Stummschaltung aus */
+}
+/* Der Filterspeicher ist nur lesbar, wenn der DAC wirklich aus ist. Das meldet er nur bei laufendem Analogteil */
+static int dac_aus(void)
+{
+	int i;
+
+	w(0, 0, 63, 0x14);
+	for (i = 0; i < 50 && lies(0, 37) & 0x88; i++) usleep(10000);
+	return i < 50;
+}
+/* Vor einem Neustart: nur den digitalen Teil aus. Ausgang und Referenz bleiben stehen, jede Aenderung daran knallt.
+ * Danach fehlt dem DSP der Takt */
+static void still(void)
+{
+	w(0, 0, 64, 12); usleep(50000);
+	if (!(lies(1, 2) & 8)) dac_aus();
+}
+static void lautsprecher(void)
+{
+	unsigned i; int fest, tab = 0, warm;
+
+	dac_res(0); usleep(1000);
+	w(0, 0, 64, 12); w(0, 0, 63, 0x14);
+	/* Stimmen die Festregister, hatte der Chip seit unserem letzten Start Strom. Dann kein Reset, der knallt */
+	fest = abweichung(0); warm = !fest;
+	if (warm) {
+		int aus = lies(1, 2) & 8;
+
+		if (!aus) dac_aus();
+		dac_takte();
+		if (aus) hoch();
+		tab = dac_aus() ? abweichung(1) : -1;
+		if (tab) { runter(); warm = 0; }
+	}
+	printf("DAC %s (registers %d, filters %d)\n", warm ? "kept" : "reset", fest, tab);
+	if (!warm) {	/* nach dem Einschalten ist der Filterspeicher zufaellig: ohne Reset volles Rauschen */
+		dac_res(1); usleep(1000); dac_res(0); usleep(10000);
+		w(0, 0, 1, 1); usleep(20000);
+		w(0, 0, 64, 12);
+		dac_takte();
+		w(0, 0, 53, 16); w(0, 0, 60, 2); w(0, 1, 1, 8); w(0, 1, 2, 9); usleep(10000);	/* Analogteil noch aus */
+		w(0, 0, 48, 65); w(0, 0, 52, 20); w(0, 0, 56, 0); w(0, 0, 67, 23); w(0, 0, 82, 17);
+		for (i = 0; i < sizeof(dac_tab) / sizeof(*dac_tab); i++)
+			w(0, dac_tab[i].page, dac_tab[i].reg, dac_tab[i].val);
+		w(0, 1, 10, 51);
+		if ((tab = abweichung(1))) { fprintf(stderr, "DAC: %d Register falsch, Ausgang bleibt aus\n", tab); fehler++; return; }
+		w(0, 1, 12, 8); w(0, 1, 13, 8); w(0, 1, 16, 0); w(0, 1, 17, 0);
+		hoch();
+	}
+	w(0, 0, 65, 0x81); w(0, 0, 66, 0x81);
+	w(0, 1, 51, 104);
+	w(0, 0, 18, 2 | 0x80); w(0, 0, 11, 2 | 0x80); w(0, 0, 63, 213); usleep(100000);
+	w(0, 0, 28, 1); w(0, 0, 53, 18);	/* bleibt stumm bei -63,5 dB, siehe laut() */
+}
+/* In 2-dB-Schritten auf die Lautstaerke, die Amazons Dienst schon eingestellt hat; stumm bleiben, wenn der Chip nicht stimmt oder die Filter uebersteuern */
+static int laut(void)
+{
+	int i = abweichung(0), v, ziel = (int8_t)lies(0, 65);
+
+	if (i || (lies(0, 37) & 0x88) != 0x88 || lies(0, 63) != 213) {
+		fprintf(stderr, "DAC nicht bereit: %d Abweichungen, 37=%02x 63=%02x\n", i, lies(0, 37), lies(0, 63));
+		w(0, 0, 64, 12);
+		return 1;
+	}
+	lies(0, 42); usleep(300000);	/* Ueberlaufmerker loeschen */
+	if (ziel > 0) ziel = 0;
+	for (v = ziel < -127 ? ziel : -127; ; v = v + 4 < ziel ? v + 4 : ziel) {
+		if ((i = lies(0, 42)) & 0xc0) {
+			w(0, 0, 64, 12);
+			fprintf(stderr, "DAC uebersteuert bei %d/2 dB (42=%02x), bleibt stumm\n", v, i);
+			return 1;
+		}
+		w(0, 0, 65, v & 255); w(0, 0, 66, v & 255); w(0, 0, 64, 0);
+		if (v >= ziel) break;
+		usleep(20000);
+	}
+	usleep(200000);
+	if ((i = lies(0, 42)) & 0xc0) { w(0, 0, 64, 12); fprintf(stderr, "DAC uebersteuert (42=%02x), bleibt stumm\n", i); return 1; }
+	return 0;
+}
+/* Registerauszug des DAC, aendert nur die Seitenwahl */
+static void zustand(void)
+{
+	static const int seiten[] = { 0, 1, 44, 45, 46, 47, 48, 49, 50, 51, 52 };
+	unsigned s; int i;
+
+	printf("Pad gpio_74 %08x, OE %08x, OUT %08x, sys_clkout1 %08x, CLKOUT_CTRL %08x\n", *map(0x480020e4), *map(0x49052034),
+	       *map(0x4905203c), *map(0x48002a18), *map(0x48306d70));
+	for (s = 0; s < sizeof(seiten) / sizeof(*seiten); s++)
+		for (i = 0; i < 128; i++) {
+			if (i % 32 == 0) printf("S%02d:%02x ", seiten[s], i);
+			printf("%02x%s", lies(seiten[s], i), i % 32 == 31 ? "\n" : "");
+		}
+	printf("%d Abweichungen\n", abweichung(1));
+	lies(0, 0);
 }
 /* Flanken an den McBSP-Pins zaehlen; Pins dafuer kurz auf GPIO (Modus 4), nur bei ausgeschaltetem DSP sinnvoll */
 static void pins(void)
@@ -211,6 +331,9 @@ int main(int c, char **v)
 		*map(0x48306d70) &= ~(1u << 7);
 		return !!fehler;
 	}
+	if (!strcmp(was, "still")) { still(); return !!fehler; }
+	if (!strcmp(was, "zustand")) { zustand(); return !!fehler; }
+	if (!strcmp(was, "laut")) return laut() || fehler;
 	takt();
 	if (strcmp(was, "dac")) { adc_reset(); mikrofone(); }
 	if (strcmp(was, "mic")) lautsprecher();

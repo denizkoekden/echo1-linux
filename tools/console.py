@@ -3,6 +3,7 @@
 
 Zeilen mit ! sind Befehle an die Konsole selbst:
   !put <lokal> <ziel auf dem Echo> [baud]   Datei per XMODEM-1K senden, SHA-256 vergleichen
+  !lade <lokal> <adresse> [baud]            am U-Boot-Prompt: Datei per loady (YMODEM) ins RAM
   !sysrq <taste>                            Break + Taste, z. B. b = Neustart
 """
 import array, fcntl, hashlib, os, re, select, shlex, sys, termios, time
@@ -13,6 +14,11 @@ IOSSIOSPEED = 0x80085402
 
 def baud(fd, n):
     termios.tcdrain(fd)
+    if n in (115200, 230400):  # Normraten über termios, der Rückweg per IOSSIOSPEED kam am Echo nicht an
+        t = termios.tcgetattr(fd)
+        t[4] = t[5] = getattr(termios, f"B{n}")
+        termios.tcsetattr(fd, termios.TCSANOW, t)
+        return
     fcntl.ioctl(fd, IOSSIOSPEED, array.array("L", [n]))
 
 
@@ -131,10 +137,67 @@ def put(fd, log, src, dst, rate=921600):
     say(f"{'OK' if ok else 'FEHLER Prüfsumme'} {dt:.1f} s, {len(data) / dt / 1000:.0f} kB/s, {r} Wiederholungen")
 
 
+def lade(fd, log, src, addr, rate=115200):  # 230400 überträgt richtig, kommt aber nicht sauber an den Prompt zurück
+    def say(s):
+        log.write(f"\r\n[lade] {s}\r\n".encode())
+    rate = int(rate)
+    data = open(src, "rb").read()
+    say(f"{src} -> {addr}, {len(data)} Bytes, {rate} Baud")
+    typ(fd, f"loady {addr} {rate}".encode())
+    if rate != 115200:
+        if not until(fd, log, rb"press ENTER", 5):
+            return say("FEHLER loady antwortet nicht")
+        time.sleep(0.2)
+        baud(fd, rate)
+        write(fd, b"\r")
+
+    def paket(n, blk):
+        b = bytes([1 if len(blk) == 128 else 2, n & 255, 255 - (n & 255)]) + blk + crc16(blk).to_bytes(2, "big")
+        for _ in range(12):
+            write(fd, b)
+            if answer(fd, b"\x06\x15", 3) == 6:
+                return True
+        return False
+    t = time.time()
+    ok = answer(fd, b"C", 20) is not None
+    ok = ok and paket(0, (os.path.basename(src).encode() + b"\0" + str(len(data)).encode()).ljust(128, b"\0"))
+    if ok:
+        answer(fd, b"C", 0.3)  # dieser U-Boot schickt nach dem Kopf kein zweites C
+    for n, off in enumerate(range(0, len(data) if ok else 0, 1024), 1):
+        if not paket(n, data[off:off + 1024].ljust(1024, b"\x1a")):
+            ok = False
+            write(fd, b"\x18" * 5)
+            break
+    for _ in range(3):
+        if not ok:
+            break
+        write(fd, b"\x04")
+        if answer(fd, b"\x06", 2):
+            break
+    if ok and answer(fd, b"C", 1):
+        paket(0, bytes(128))
+    dt = time.time() - t
+    # Danach verwirft loady noch Eingaben und wartet bei eigener Baudrate auf ESC; seine Meldungen dazu sind unlesbar
+    time.sleep(1)
+    baud(fd, 115200)
+    for _ in range(12):
+        if until(fd, log, b"uboot > ", 1):
+            break
+        if rate != 115200:
+            write(fd, b"\x1b")
+    # Prüfsumme im RAM des Echo gegen die Datei
+    import zlib
+    typ(fd, f"crc32 {addr} {len(data):x}".encode())
+    gut = until(fd, log, b"==> %08x" % zlib.crc32(data), 20)
+    say(f"{'OK' if gut else 'FEHLER Prüfsumme'} {dt:.1f} s, {len(data) / dt / 1000:.1f} kB/s")
+
+
 def command(fd, log, line):
     a = shlex.split(line.decode())
     if a[0] == "!put":
         put(fd, log, *a[1:])
+    elif a[0] == "!lade":
+        lade(fd, log, *a[1:])
     elif a[0] == "!sysrq":
         # tcsendbreak kommt am Echo nicht an: Nullbyte mit 19200 Baud = Break bei 115200
         termios.tcdrain(fd)

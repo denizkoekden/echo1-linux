@@ -2,11 +2,14 @@ diff --git a/Makefile b/Makefile
 index f7c2def40f..5b9d00ea6b 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -3191,6 +3191,9 @@ misto_int_defconfig :	unconfig
+@@ -3191,6 +3191,12 @@ misto_int_defconfig :	unconfig
  misto_sd_defconfig :	unconfig
  	@$(MKCONFIG) $(@:_config=) arm arm_cortexa8 lab126 ti omap3
  
 +misto_sd1bit_defconfig :	unconfig
++	@$(MKCONFIG) $(@:_config=) arm arm_cortexa8 lab126 ti omap3
++
++misto_int1bit_defconfig :	unconfig
 +	@$(MKCONFIG) $(@:_config=) arm arm_cortexa8 lab126 ti omap3
 +
  omap3_pandora_config :	unconfig
@@ -58,6 +61,31 @@ index 0000000000..75c0f7a00e
 +	"mw.w 0x48002262 0x18; mw.l 0x6d00008c 0x20; " \
 +	"if fatload mmc 0:1 0x84000000 techo5/uimage; then " \
 +	"if fatload mmc 0:1 0x86000000 techo5/initrd; then " \
++	"bootm 0x84000000; fi; fi"
+diff --git a/include/configs/misto_int1bit_defconfig.h b/include/configs/misto_int1bit_defconfig.h
+new file mode 100644
+--- /dev/null
++++ b/include/configs/misto_int1bit_defconfig.h
+@@ -0,0 +1,20 @@
++/*
++ * Second stage on the eMMC: Amazon's U-Boot loads this one as /boot/uImage
++ * from main-A. It starts TECHO5 from the same file system, or stays at the
++ * prompt, where loady takes a kernel over the serial port. It never writes
++ * the eMMC either.
++ */
++#include "misto_sd1bit_defconfig.h"
++#define CONFIG_IDENT_STRING " techo5-int"
++#undef CONFIG_SYS_PROMPT
++#define CONFIG_SYS_PROMPT "techo5 uboot > "
++/* loady with 230400 baud: 48 MHz / 16 / 13 */
++#undef CONFIG_SYS_BAUDRATE_TABLE
++#define CONFIG_SYS_BAUDRATE_TABLE {115200, 230400}
++
++#undef CONFIG_BOOTCOMMAND
++#define CONFIG_BOOTCOMMAND \
++	"mw.w 0x48002262 0x18; mw.l 0x6d00008c 0x20; " \
++	"if ext4load mmc 1:6 0x84000000 /boot/kernel; then " \
++	"if ext4load mmc 1:6 0x86000000 /boot/initrd; then " \
 +	"bootm 0x84000000; fi; fi"
 --- a/drivers/mmc/mmc.c	2021-05-17 15:41:47
 +++ b/drivers/mmc/mmc.c	2026-12-13 06:20:34

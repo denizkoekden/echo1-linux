@@ -2,7 +2,7 @@
 set -eo pipefail
 mkdir /w && cd /w && tar xf /in/src.tar
 patch -p1 < /in/u-boot-sd-1bit.patch
-for v in sd sd1bit; do
+for v in sd sd1bit int1bit; do
   make O=/w/out_$v misto_${v}_defconfig
   make -j4 O=/w/out_$v HOSTCC=gcc
   mkdir -p /out/misto_$v
