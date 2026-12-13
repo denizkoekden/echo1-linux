@@ -2,7 +2,7 @@
 # doppler-image.sh: Rootfs aus den lokalen Zweigen bauen (Daemon aus techo5-Zweig image-test)
 set -eo pipefail
 cd "$(dirname "$0")/../techo5/techo5"
-git branch -f image-test doppler; git switch -q image-test; git merge -q --no-edit led-open-files
+git branch -f image-test doppler; git switch -q image-test; git merge -q --no-edit led-open-files; git merge -q --no-edit sendspin-pace
 (cd echod && GOOS=linux GOARCH=arm GOARM=7 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -tags dot,doppler -o ../../techo5-dot/bin/echod-doppler ./cmd/echod)
 git switch -q doppler
 cd ../techo5-dot
