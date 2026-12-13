@@ -26,7 +26,7 @@ for f in /in74/dts/*.dts; do
   n=$(basename $f .dts); cp $f $T/; DTB="$DTB ti/omap/$n.dtb"
   sed -i "s/^\(\s*\)omap3-echo.dtb/\1$n.dtb \\\\\n&/" $T/Makefile
 done
-python3 /in74/patches/ht.py; python3 /in74/patches/mac.py
+python3 /in74/patches/ht.py; python3 /in74/patches/mac.py; python3 /in74/patches/ap.py
 make omap2plus_defconfig >/dev/null
 bash /in74/config.sh
 make olddefconfig >/dev/null
