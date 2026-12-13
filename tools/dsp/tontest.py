@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """tontest.py [lautstärke 0..1] [ordner]: Tonleiter auf dem Bluetooth-Lautsprecher abspielen, dabei 4 s alle 7 Mikrofone aufnehmen.
 Jeder Ton dauert 0,5 s. Geprüft wird je Mikrofon: Pegel mit Ton gegen Pegel ohne Ton, Reihenfolge der Töne, Laufzeit gegen Mikrofon 0.
 --synth prüft die Auswertung mit künstlichen Daten, ohne Ton und ohne Gerät."""

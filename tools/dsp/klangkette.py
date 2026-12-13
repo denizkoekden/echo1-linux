@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """klangkette.py <rawVolume> [weitere ...] [--spielt]: Klangkorrektur des DSP je Lautstärkewert, akustisch gemessen.
 Spielt ein Vieltonsignal in vier Pegelstufen direkt in die Warteschlange des DSP und nimmt mit den Mikrofonen des Echo auf (16 kHz).
 Angezeigt: Pegel je Ton, um Eingang und DAC-Stufe (0,5 dB je Wert) bereinigt. Unterschiede zwischen den Läufen macht also der DSP oder der DRC.

@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
 # build.sh <modul...>: Out-of-tree-Module gegen den 7.4-Baum bauen
 set -eo pipefail
 export ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf-

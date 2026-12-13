@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """uboot-kette.py <u-boot.bin> <uImage>: zweiten U-Boot so verpacken, dass Amazons U-Boot ihn mit bootm startet.
 Ladeadresse neben dem laufenden U-Boot (0x80e80000); start.S kopiert sich von dort selbst an seine Adresse."""
 import struct, sys, time, zlib

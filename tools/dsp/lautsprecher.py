@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """lautsprecher.py [trocken] [pegel_dBFS] [sekunden] [hz]: Testton über den DSP auf dem eingebauten Lautsprecher, Mikrofone messen mit.
 trocken = gpio_129 bleibt low. Achtung: Der Ton kann trotzdem hörbar sein (ungeklärt, siehe docs/plan.md). Vorgabe: -40 dBFS, 1 s, 800 Hz."""
 import array, cmath, math, os, subprocess, sys, tempfile, wave

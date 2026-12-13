@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # techo5.sh afe|an|aus|stand: TECHO5 auf dem Echo 1. afe = DSP-Kette mit kurzer Warteschlange (96 ms) und Lautsprecher-FIFO,
 # an = afe, falls noetig, und echod von der SD-Karte (/mnt/sd/techo5), aus = echod beenden
 E=/mnt/sd/techo5/echod-doppler; L=/tmp/echod.log; D=/data/misc/echolocal; P=/run/techo5/speaker

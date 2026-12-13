@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
 set -eo pipefail
 export ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf-
 R=/src/rootfs

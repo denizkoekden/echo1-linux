@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """wecktest.py [lautstärke] [--gegen]: spricht mit Mac-Stimmen das Weckwort (oder Gegenproben) über die Bose und zählt die Wörter,
 die echod auf dem Echo erkennt. Braucht laufende Konsole und /kit/techo5.sh an. Nimmt nichts auf."""
 import os, re, subprocess, sys, tempfile, time

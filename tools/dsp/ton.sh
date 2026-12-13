@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # ton.sh <raw-Datei> [trocken]: 48 kHz stereo s16 über den DSP ausgeben; Verstärker (gpio_129) nur solange an.
 # Immer mit -w 4608 schreiben: mit den 256 Byte der Vorgabe entstehen Lücken.
 # Wiedergabe melden wie Amazons Player; auf die Echounterdrueckung messbar ohne Wirkung

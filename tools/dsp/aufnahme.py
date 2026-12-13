@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """aufnahme.py [sekunden] [ziel.wav]: die letzten Sekunden aus BMicsOut.shm (Strahl des DSP, 16 kHz mono) über die Konsole holen."""
 import array, base64, gzip, math, os, re, sys, wave
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))

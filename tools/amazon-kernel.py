@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """amazon-kernel.py: am Prompt 'uboot >' Amazons Kernel mit reiner Shell starten (main-B als ext2, nur lesend, Neustart bei Fehlern)."""
 import sys
 from sende import send, since, size, wait

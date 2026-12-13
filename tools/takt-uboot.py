@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """takt-uboot.py: am Prompt 'uboot >' die CPU-PLL (DPLL1) auf Amazons 1000 MHz stellen. Wirkt bis zum Reset."""
 import re, sys, time
 from sende import send, since, size, wait

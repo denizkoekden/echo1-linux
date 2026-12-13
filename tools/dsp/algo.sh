@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # algo.sh "<Schlüssel>" <wert> [...] : AlgoConfig in der RAM-Kopie von DSP.cfg ändern und die Kette neu starten. Ohne Werte: Amazons Vorgabe.
 # KONSOLE=1: Meldungen von audioproxyd auf die Konsole statt ins Syslog (brauchen dsplast.py und echoverlauf.py)
 Q=/mnt/b/usr/local/etc/audioproxyd/DSP.cfg; Z=/stock/usr/local/etc/audioproxyd/DSP.cfg

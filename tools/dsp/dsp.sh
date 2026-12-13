@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # dsp.sh an|idle|zaehler|aus : IVA2 (C64x+) unter Mainline von Hand, Folgen nach docs/dsp-analyse.md Abschnitt 8
 r() { devmem $1 32; }
 w() { devmem $1 32 $2; }

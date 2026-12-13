@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """logputz.py: Audiodaten (Base64 aus roh.py und aufnahme.py) im aktuellen Konsolenlog mit Punkten überschreiben.
 Gleiche Länge, darum stört es die laufende Konsole nicht. Wird von roh.py und aufnahme.py automatisch aufgerufen."""
 import os, re, sys

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """echotest.py [dBFS] [mit]: Echounterdrückung des DSP. Der Echo spielt 9 s Rauschen, die letzten 4 s werden aufgenommen.
 Vergleich Mikrofone roh gegen DSP-Ausgang je Band. Mit "mit" spielt zusätzlich der Bose die Tonleiter (stellt den Sprecher im Raum dar)."""
 import array, os, subprocess, sys, tempfile, time, wave

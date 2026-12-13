@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 // wlscan <dev>: WLAN-Scan über Wireless Extensions, zeigt nur Kanal/Frequenz und Pegel (keine SSIDs)
 #include <errno.h>
 #include <stdio.h>

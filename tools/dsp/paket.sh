@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
 # paket.sh [karte]: nur eigene bzw. TI-Dateien, nichts von Amazon (Firmware kommt von main-B). DSP-Dateien packen, auf den Echo nach /kit schieben, mit "karte" zusaetzlich als DSP.TGZ auf die SD-Karte
 cd "$(dirname "$0")/../.." || exit 1
 O=build/out/dspmod; K=$O/dspkit; rm -rf $K; mkdir -p $K

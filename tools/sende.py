@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """sende.py <timeout> <regex> [zeilen...]: Zeilen über die laufende Konsole senden, auf Muster warten, Ausgabe zeigen."""
 import os, re, sys, time
 

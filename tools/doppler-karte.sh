@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
 # doppler-karte.sh: UIMAGE und INITRD nach techo5/out/image bauen (Kernel aus build/out/linux74cf).
 # UIMAGE startet von der Karte, UIMAGE-intern von main-A auf der eMMC.
 set -eo pipefail

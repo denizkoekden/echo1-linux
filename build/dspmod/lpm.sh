@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
 # lpm.sh: kleine eigene Module bauen
 set -e
 bash /in/build.sh lpm_omap3530 stockabi

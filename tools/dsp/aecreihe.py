@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """aecreihe.py [dBFS]: Echounterdrückung mit verschiedenen Einträgen in DSP.cfg vergleichen (nur RAM-Kopie, siehe algo.sh).
 Je Einstellung Neustart der Kette, 20 s Rauschen auf dem Echo, nach 14 s Aufnahme. Tabelle: Pegel am DSP-Ausgang gegen "AEC aus" in dB (negativ = leiser)."""
 import array, math, os, re, subprocess, sys, tempfile, time, wave

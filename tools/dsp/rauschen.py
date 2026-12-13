@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """rauschen.py: rosa Rauschen, 48 kHz stereo s16, immer dieselbe Folge."""
 import array, math, random
 

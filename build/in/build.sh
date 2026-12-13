@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
 set -eo pipefail
 mkdir /w && cd /w && tar xf /in/src.tar
 patch -p1 < /in/u-boot-sd-1bit.patch

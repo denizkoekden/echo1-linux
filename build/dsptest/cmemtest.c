@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 // cmemtest: prueft cmemk mit TIs Benutzerbibliothek; Gegenprobe ueber /dev/mem (ungecacht)
 #include <fcntl.h>
 #include <stdio.h>

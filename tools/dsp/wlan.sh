@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # wlan.sh an|stand: nach tools/wlan-einrichten.py am WLAN anmelden, IP holen, Uhr stellen. Zeigt weder Namen noch Schlüssel
 case $1 in
 an)

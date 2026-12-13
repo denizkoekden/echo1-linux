@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # eMMC (mmcblk1, nur lesend) -> gzip-Teile auf SD, danach Gegenprobe
 set -o pipefail
 O=/mnt/sd/emmc

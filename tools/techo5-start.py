@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """techo5-start.py: am Prompt 'uboot >' das TECHO5-Image von der Karte starten (gleiche Schritte wie der Autostart)."""
 import sys
 from sende import send, since, size, wait

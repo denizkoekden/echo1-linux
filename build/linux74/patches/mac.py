@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 # ath6kl: Modulparameter board_mac, Adresse aus bdata.bin statt aus dem OTP des Chips (wie Amazons Treiber)
 d='/src/linux-7.4-rc6/drivers/net/wireless/ath/ath6kl/'
 s=open(d+'init.c').read()

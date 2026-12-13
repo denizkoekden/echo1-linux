@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # intern.sh <url>: auf dem Echo, von der SD-Karte gestartet: TECHO5 nach main-A installieren. Schreibt nur auf main-A
 # und nutzt das vorhandene Dateisystem, weil Amazons U-Boot neuere ext4-Merkmale nicht liest.
 set -e

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """dsplast.py [sekunden] [ton]: zählt verlorene Mikrofonrahmen ("RxISR Under") und zeigt die DSP-Last. Braucht die Meldungen auf der Konsole
 (kein /dev/log). ton = währenddessen /kit/t.raw abspielen."""
 import os, re, sys

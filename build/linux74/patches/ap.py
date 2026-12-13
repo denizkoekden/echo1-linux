@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 # ath6kl: Broadcast-Deauth nicht an die Firmware geben. Sie baut darauf den eigenen AP ab, ohne Meldung an den Treiber:
 # Der AP gilt als gestartet, sendet aber nichts. hostapd/wpa_supplicant schicken ihn bei jedem AP-Start (broadcast_deauth).
 d='/src/linux-7.4-rc6/drivers/net/wireless/ath/ath6kl/'

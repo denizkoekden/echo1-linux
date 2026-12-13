@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
 # wachhalten.sh [Namensteil]: Bluetooth-Lautsprecher wach halten, jede Minute 1 s sehr leiser Ton (440 Hz, -40 dBFS)
 d=$(mktemp -d); trap 'rm -r "${d:?}"' EXIT
 python3 - "$d/w.wav" <<'P'

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """spektren.py: gemeinsame Rechenhilfe, Leistung je Frequenzband in dB (0 dB = 1 Digit effektiv)."""
 import cmath, math
 

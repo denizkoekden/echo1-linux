@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 import sys,time,re
 L,C=sys.argv[1:3]
 def rd(p):

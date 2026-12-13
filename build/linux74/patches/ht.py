@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 # ath6kl: Modulparameter force_ht, 11n auch ohne RSN-CAP-OVERRIDE anbieten
 d='/src/linux-7.4-rc6/drivers/net/wireless/ath/ath6kl/'
 s=open(d+'cfg80211.c').read()

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """klatschtest.py: 4 s Rohaufnahme, dabei zwei- bis dreimal klatschen. Zeigt den Pegel über 300 Hz je 0,1 s und ob etwas zu hören war.
 Die Aufnahme liegt nur im RAM des Echo und in einem temporären Ordner am Mac und wird danach gelöscht."""
 import array, math, os, subprocess, sys, tempfile, wave

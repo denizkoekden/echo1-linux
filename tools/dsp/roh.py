@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """roh.py [ms] [ordner] [Mics,Processed,Reference]: Amazons eingebaute Rohaufnahme (max. 4000 ms) auslösen und die genannten WAVs über die
 Konsole holen. Mics = 7 Mikrofone roh (mikros.wav), Processed = DSP-Ausgang, Reference = Lautsprechersignal 48 kHz."""
 import base64, gzip, os, re, sys

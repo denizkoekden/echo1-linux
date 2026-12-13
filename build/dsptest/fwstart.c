@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /* fwstart.c: Amazons DSP-Firmware ueber DSPLink laden, starten, kurz beobachten, aufraeumen. */
 #include <stdio.h>
 #include <stdlib.h>

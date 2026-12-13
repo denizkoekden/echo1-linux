@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """spektrum.py datei.wav: je Kanal Effektivwert, Anteil über 300 Hz, stärkste Linien und Ähnlichkeit zu Kanal 0."""
 import array, cmath, math, sys, wave
 

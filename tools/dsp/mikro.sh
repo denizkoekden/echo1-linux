@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # mikro.sh an|aus|stand: Hardware-Trennung der Mikrofone wie Amazons buttond schalten.
 # GPIO-Ausgang (Register 0x3b) der LED-Treiber LP5523: 0x33 = Mikros an (gpio193), 0x35 = Mikros aus (gpio195), 20 ms low
 p() { i2cset -y -f 1 $1 0x3b 4; usleep 20000; i2cset -y -f 1 $1 0x3b 5; usleep 20000; }

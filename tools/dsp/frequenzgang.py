@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """frequenzgang.py <dBFS> <links|rechts|beide>[-aus] ...: Stufentöne über den Echo-Lautsprecher, Pegel an den eigenen Mikrofonen.
 -aus lässt gpio_129 auf low. Werte in dB (Effektivwert über alle 7 Mikrofone, 0 dB = 1 Digit), K = Klirrfaktor aus 2. und 3. Oberwelle."""
 import array, cmath, math, os, subprocess, sys, tempfile, time, wave

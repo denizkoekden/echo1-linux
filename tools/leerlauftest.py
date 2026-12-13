@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """leerlauftest.py <c|n|v|p|jetzt> [sekunden=330] [gesperrte Zustände, z. B. 3,4,5,6]
 Variante per /kit/go starten (jetzt = laufenden Kernel nehmen), cpuidle-Zustände sperren, ohne Konsolenverkehr warten,
 dann prüfen, ob Befehle noch laufen. Endet beim ersten Oops. Watchdog: Leerlauf + 120 s, danach wieder aus.

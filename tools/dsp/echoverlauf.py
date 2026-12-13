@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """echoverlauf.py [dBFS] [ohne]: 20 s Rauschen auf dem Echo, zeitlicher Verlauf am DSP-Ausgang (BMicsOut) je Band in dB.
 ohne = dem DSP die Wiedergabe nicht melden (macht am Ausgang keinen messbaren Unterschied)."""
 import array, os, re, subprocess, sys, tempfile, wave

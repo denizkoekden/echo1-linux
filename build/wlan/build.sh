@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
 # libnl + wpa_supplicant statisch fuer den Echo
 set -eo pipefail
 X=arm-linux-gnueabihf; P=/src/nl; export CC=$X-gcc

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 // ramtest <sek> <runden> <MB> [emr2]: Muster in RAM legen, schlafen, gekippte Bits mit physischer Adresse melden.
 // Vergleicht auch den Kernel-Code ab 0x80100000 mit zwei Kopien und repariert ihn. emr2 (hex) setzt vorher SDRC_EMR2_0.
 #include <fcntl.h>

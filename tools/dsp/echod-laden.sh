@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
 # echod-laden.sh: techo5/out/echod-doppler.xz seriell auf die SD-Karte des Echo bringen (rund 5 min)
 cd "$(dirname "$0")/../.." || exit 1
 python3 tools/sende.py 15 'FERTIG=[0-9]' '/kit/techo5.sh aus; echo FERTIG=0' >/dev/null	# echod frisst CPU: 15 statt 40 kB/s

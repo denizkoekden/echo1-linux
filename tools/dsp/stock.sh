@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # stock.sh an|shm|dienste|audio|aus : Amazons System (main-B, nur lesend) mit RAM-Schicht als Chroot /stock
 S=/stock; K=$(uname -r); B=/usr/local/bin
 ch() { LD_LIBRARY_PATH= chroot $S "$@"; }

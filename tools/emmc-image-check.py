@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 import gzip,sys,struct
 P=[('gpt',0,256)]
 for l in open(sys.argv[2]):

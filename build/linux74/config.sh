@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
 # Nur OMAP3, alles Noetige fest eingebaut, keine Module noetig
 set -e
 c=scripts/config

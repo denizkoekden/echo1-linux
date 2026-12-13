@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 // abspielen.swift: WAV nur auf EINEM benannten Ausgabegerät abspielen, die Standardausgabe bleibt unberührt.
 // Aufruf: abspielen <Namensteil> <datei.wav|-> [lautstärke 0..1]; "-" prüft nur, ob das Gerät da ist.
 import AppKit

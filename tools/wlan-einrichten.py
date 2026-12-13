@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """wlan-einrichten.py [datei] [--name NETZ]: WLAN-Zugang für den Echo eingeben (am Mac, verdeckt) oder aus einer Datei lesen. Das Passwort wird zum WPA2-Schlüssel umgerechnet und nur dieser per
 serieller Konsole auf den Echo übertragen (TECHO5-Image: /data/techo5-linux/wifi.conf auf der SD-Karte, sonst /kit/wpa.conf im RAM). Er steht weder im Log noch dauerhaft auf dem Mac. Braucht die laufende Konsole."""
 import getpass, hashlib, os, re, sys, tempfile

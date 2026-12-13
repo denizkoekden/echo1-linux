@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """phase.py mikros.wav [hz ...]: Phase und Pegel der 7 Mikrofone bei einzelnen Frequenzen, dazu Ebenenwellen-Fit.
 Schall läuft am Ring (Mitte + 6 außen) als Kosinus der Richtung auf, elektrisches Brummen hat überall 0 oder 180 Grad."""
 import array, cmath, math, sys, wave

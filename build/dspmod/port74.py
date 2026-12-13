@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """port74.py: TIs DSPLink 1.65.01.06 (GPP-Kernelteil) auf Linux 7.4 umbauen. Im Ordner dsplink/ starten, laeuft genau einmal."""
 import re, sys
 from pathlib import Path

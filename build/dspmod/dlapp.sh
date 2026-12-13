@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
 # dlapp.sh: DSPLink-Benutzerbibliothek und fwstart statisch bauen. Nach dl.sh aufrufen.
 set -e
 S=/src/dl; T=/in2

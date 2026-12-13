@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
 # Serielle Konsole starten (im Hintergrund laufen lassen); nur eine Instanz pro Port
 cd "$(dirname "$0")/.." || exit 1
 P=${1:-$(ls /dev/cu.usbserial-* 2>/dev/null | head -1)}; [ -n "$P" ] || { echo "kein Adapter"; exit 1; }

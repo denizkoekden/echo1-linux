@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """sprachrunde.py [stimme] [lautstärke] [frage]: sagt über die Bose Weckwort plus Frage und zeigt, was echod daraus macht."""
 import os, re, subprocess, sys, tempfile, time
 t = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, t + "/..")

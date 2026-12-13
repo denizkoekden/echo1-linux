@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # lauf.sh [sekunden]: Module frisch laden, audioproxyd im Hintergrund starten, danach Protokolle zeigen. Watchdog: Haenger = Neustart nach 60 s, OHNEWD=1 schaltet ihn ab
 killall audioproxyd 2>/dev/null; sleep 2; killall -9 audioproxyd 2>/dev/null; sleep 1
 for m in lpm_omap3530 dsplinkk cmemk; do rmmod $m 2>/dev/null; done

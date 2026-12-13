@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """versatz.py [ordner] [dBFS]: Rauschen auf dem Echo, 1,5 s Mikrofone + DSP-Ausgang + Referenz in EINER Aufnahme. Zeigt den Zeitversatz zur Referenz
 und die Kohärenz (wie viel ein linearer Echofilter höchstens herausrechnen könnte)."""
 import array, cmath, math, os, subprocess, sys, tempfile, time, wave

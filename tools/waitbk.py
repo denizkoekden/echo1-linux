@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 import sys,time,re
 L,t=sys.argv[1],int(sys.argv[2])
 b=open(L,'rb').read(); p0=b.rfind(b'BK mmcblk1boot1 VERIFY'); e=time.time()+t; seen=0

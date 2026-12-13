@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """uImage-Kopf (64 Byte) für zImage+DTB: mkuimage.py <zImage> <dtb> <kopf> [name]
 Auf dem Echo: cat kopf ZIMAGE dtb > UIMG_X"""
 import struct, sys, time, zlib

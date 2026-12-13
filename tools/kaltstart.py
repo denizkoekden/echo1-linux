@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """kaltstart.py [618|netz] [ohne]: vom Prompt 'uboot >' aus Linux 7.4 (618 = alter 6.18-Kernel, netz = 7.4 mit Netfilter und Bluetooth, noch nie per Kaltstart geprüft) starten und /kit von der Karte auspacken.
 Setzt vorher die RAM-Korrektur (sdrc_cke0 auf Modus 0, EMR2 = voller Self-Refresh); 'ohne' laesst sie weg."""
 import sys

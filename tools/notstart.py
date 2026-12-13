@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """notstart.py [kernel] [initrd.cpio]: Echo nur über die serielle Leitung starten. Der Bootloader muss am Prompt stehen
 (Konsole läuft, Strom ziehen und stecken). Startet den Slot auf main-A; fehlt er, bleibt das
 Startsystem mit Root-Shell auf der Konsole stehen. Für die Karte: techo5/out/image/UIMAGE angeben. Dauert rund 13 min."""

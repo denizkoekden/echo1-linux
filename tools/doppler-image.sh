@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
 # doppler-image.sh: Rootfs aus den lokalen Zweigen bauen (Daemon aus techo5-Zweig image-test)
 set -eo pipefail
 cd "$(dirname "$0")/../techo5/techo5"

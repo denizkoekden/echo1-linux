@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # dauer.sh <raw-Datei> [minuten]: Aufnahme und Wiedergabe gleichzeitig; jede Minute Mikrofonrate, DSP-Zustand, Speicher, eMMC-Schreibzaehler
 Z=/dev/shm/BMicsOut.shm; n=${2:-30}; W=
 z() { hexdump -s 16 -n 4 -e '1/4 "%u"' $Z; }
