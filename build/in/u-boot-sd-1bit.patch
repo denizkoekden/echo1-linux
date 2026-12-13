@@ -1,0 +1,157 @@
+diff --git a/Makefile b/Makefile
+index f7c2def40f..5b9d00ea6b 100644
+--- a/Makefile
++++ b/Makefile
+@@ -3191,6 +3191,9 @@ misto_int_defconfig :	unconfig
+ misto_sd_defconfig :	unconfig
+ 	@$(MKCONFIG) $(@:_config=) arm arm_cortexa8 lab126 ti omap3
+ 
++misto_sd1bit_defconfig :	unconfig
++	@$(MKCONFIG) $(@:_config=) arm arm_cortexa8 lab126 ti omap3
++
+ omap3_pandora_config :	unconfig
+ 	@$(MKCONFIG) $(@:_config=) arm arm_cortexa8 pandora NULL omap3
+ 
+diff --git a/board/ti/lab126/evm.c b/board/ti/lab126/evm.c
+index 19e8b3e905..3aa388c746 100755
+--- a/board/ti/lab126/evm.c
++++ b/board/ti/lab126/evm.c
+@@ -875,7 +875,13 @@ int board_eth_init(bd_t *bis)
+ 
+ int board_mmc_init(bd_t *bis)
+ {
++#ifdef CONFIG_LAB126_SD_1BIT
++	/* SD slot: 1-bit, default speed only (diagnostic build) */
++	int ret = omap_mmc_init(0, MMC_MODE_4BIT | MMC_MODE_HS |
++				MMC_MODE_HS_52MHz, 0, -1, -1);
++#else
+ 	int ret = omap_mmc_init(0, 0, 0, -1, -1);
++#endif
+ 	ret |= omap_mmc_init(1, 0, 0, -1, -1);
+ 
+ 	return ret;
+diff --git a/include/configs/misto_sd1bit_defconfig.h b/include/configs/misto_sd1bit_defconfig.h
+new file mode 100644
+index 0000000000..75c0f7a00e
+--- /dev/null
++++ b/include/configs/misto_sd1bit_defconfig.h
+@@ -0,0 +1,23 @@
++/*
++ * Diagnostic variant of misto_sd_defconfig: the SD slot stays in 1-bit mode
++ * at default speed (no 4-bit, no high speed), like X-Loader uses it. For SD
++ * wiring whose return path cannot take four data lines switching at once.
++ */
++#include "misto_sd_defconfig.h"
++#define CONFIG_LAB126_SD_1BIT 1
++#define CONFIG_LAB126_EMMC_READONLY 1
++
++/* The kernel is silent for 12 s and takes the watchdog over only then */
++#undef CONFIG_SYS_WATCHDOG_TIMEOUT
++#define CONFIG_SYS_WATCHDOG_TIMEOUT 60
++
++/*
++ * Start TECHO5 from the card's first partition. The two writes keep the RAM
++ * in self-refresh when Linux idles: sdrc_cke0 pin mode and EMR2.
++ */
++#undef CONFIG_BOOTCOMMAND
++#define CONFIG_BOOTCOMMAND \
++	"mw.w 0x48002262 0x18; mw.l 0x6d00008c 0x20; " \
++	"if fatload mmc 0:1 0x84000000 techo5/uimage; then " \
++	"if fatload mmc 0:1 0x86000000 techo5/initrd; then " \
++	"bootm 0x84000000; fi; fi"
+--- a/drivers/mmc/mmc.c	2021-05-17 15:41:47
++++ b/drivers/mmc/mmc.c	2026-12-13 06:20:34
+@@ -245,6 +245,10 @@
+ 	lbaint_t blk = 0, blk_r = 0;
+ 	int timeout = 1000;
+ 
++#ifdef CONFIG_LAB126_EMMC_READONLY
++	if (dev_num == 1)
++		return 0;
++#endif
+ 	if (!mmc)
+ 		return -1;
+ 
+@@ -339,6 +343,13 @@
+ 	if (!mmc)
+ 		return 0;
+ 
++#ifdef CONFIG_LAB126_EMMC_READONLY
++	/* device 1 is the eMMC with Fire OS: never write it */
++	if (dev_num == 1) {
++		puts("eMMC is read-only here\n");
++		return 0;
++	}
++#endif
+ 	if (mmc_set_blocklen(mmc, mmc->write_bl_len))
+ 		return 0;
+ 
+--- a/common/cmd_idme.c	2021-05-17 15:41:47
++++ b/common/cmd_idme.c	2026-12-13 06:20:27
+@@ -89,6 +89,9 @@
+  */
+ int idme_update_var(const char *name, const char *value)
+ {
++#ifdef CONFIG_LAB126_EMMC_READONLY
++	return 0;
++#endif
+ 
+ 	return (-1 == device_index) ? -1 :
+ 		func_lookup[device_index].update_var(name, value);
+--- a/arch/arm/lib/bootm.c	2021-05-17 15:41:47
++++ b/arch/arm/lib/bootm.c	2026-12-13 06:43:39
+@@ -176,7 +176,14 @@
+ 	set_kernel_bootmode();
+ #endif
+ 
++#ifdef CONFIG_LAB126_EMMC_READONLY
++	{
++		extern void watchdog_handover(void);
++		watchdog_handover();
++	}
++#else
+ 	WATCHDOG_RESET();
++#endif
+ 
+ 	theKernel (0, machid, bd->bi_boot_params);
+ 	/* does not return */
+--- a/arch/arm/cpu/arm_cortexa8/omap3/board.c	2021-05-17 15:41:47
++++ b/arch/arm/cpu/arm_cortexa8/omap3/board.c	2026-12-13 06:43:39
+@@ -334,6 +334,37 @@
+ 	watchdog_enable();
+ }
+ 
++#ifdef CONFIG_LAB126_EMMC_READONLY
++/*
++ * One full timeout for the kernel. The registers are clocked at 32 kHz and
++ * wait_for_command_complete() gives up long before a write has gone through,
++ * so a kick right after another one is lost: wait for each write here.
++ */
++static void wd2_write(u32 value, u32 *reg)
++{
++	struct watchdog *wd2_base = (struct watchdog *)WD2_BASE;
++	int n;
++
++	for (n = 0; n < 1000000 && readl(&wd2_base->wwps); n++)
++		;
++	writel(value, reg);
++	for (n = 0; n < 1000000 && readl(&wd2_base->wwps); n++)
++		;
++}
++
++void watchdog_handover(void)
++{
++	struct watchdog *wd2_base = (struct watchdog *)WD2_BASE;
++
++	wd2_write(WD_UNLOCK1, &wd2_base->wspr);
++	wd2_write(WD_UNLOCK2, &wd2_base->wspr);
++	wd2_write(0xffffffff - CONFIG_SYS_WATCHDOG_TIMEOUT * 32768 + 1, &wd2_base->wldr);
++	wd2_write(~readl(&wd2_base->wtgr), &wd2_base->wtgr);
++	wd2_write(WD_LOCK1, &wd2_base->wspr);
++	wd2_write(WD_LOCK2, &wd2_base->wspr);
++}
++#endif
++
+ /******************************************************************************
+  * Routine: watchdog_init
+  * Description: Shut down watch dogs

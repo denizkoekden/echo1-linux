@@ -1,0 +1,81 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* 7.4: ohne nohlt, dafuer sdrc_cke0 angeschlossen (Self-Refresh); EMR2 = 0x20 muss der Bootloader setzen */
+#include "omap3-echo.dts"
+
+/ {
+	chosen {
+		bootargs = "console=ttyS0,115200n8 loglevel=8 rdinit=/init user_debug=31 panic=10 firmware_class.path=/kit/fw";
+		/* /kit vom Vorgaenger-Kernel (tools/kx) */
+		linux,initrd-start = <0x86000000>;
+		linux,initrd-end = <0x87000000>;
+	};
+};
+
+&mmc1 {
+	bus-width = <1>;
+	max-frequency = <20000000>;
+};
+
+&tps {
+	regulators {
+		regulator@0 {
+			regulator-always-on;
+		};
+	};
+};
+
+&omap3_pmx_wkup {
+	clkout1_pins: clkout1-pins {
+		pinctrl-single,pins = <
+			OMAP3_WKUP_IOPAD(0x2a1a, PIN_OUTPUT | MUX_MODE0)
+		>;
+	};
+};
+
+&button_pins {
+	pinctrl-single,pins = <
+		OMAP3_CORE1_IOPAD(0x20dc, PIN_INPUT | MUX_MODE4)
+		OMAP3_CORE1_IOPAD(0x20e0, PIN_INPUT | MUX_MODE4)
+		OMAP3_CORE1_IOPAD(0x20e4, PIN_OUTPUT | MUX_MODE4)
+		OMAP3_CORE1_IOPAD(0x20fa, PIN_OUTPUT_PULLDOWN | MUX_MODE4)
+	>;
+};
+
+&codec0 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&clkout1_pins>;
+};
+
+&omap3_pmx_core {
+	pinctrl-names = "default";
+	pinctrl-0 = <&sdrc_pins>;
+
+	sdrc_pins: sdrc-pins {
+		pinctrl-single,pins = <
+			OMAP3_CORE1_IOPAD(0x2262, PIN_OUTPUT_PULLUP | MUX_MODE0)	/* sdrc_cke0 */
+		>;
+	};
+};
+
+/* Nur den Takt regeln: VDD1 versorgt auch den DSP und bleibt auf 1,35 V (so auch Amazon, 1 GHz und ABB aus) */
+&cpu {
+	/delete-property/ operating-points-v2;
+	/delete-property/ vbb-supply;
+	/delete-property/ cpu0-supply;
+	operating-points = <
+		/* kHz   uV */
+		600000  1350000
+		800000  1350000
+		1000000 1350000
+	>;
+};
+
+/* Drosseln erst kurz vor der Abschaltung (90 Grad, unveraendert). Der Treiber zeigt 20 Grad mehr als der Sensor */
+&cpu_alert0 {
+	temperature = <85000>;
+};
+
+/* Dieser Helfer setzt zwei Regler in der Tabelle voraus (sonst NULL-Zugriff) */
+&opp_supply_mpu_iva {
+	status = "disabled";
+};

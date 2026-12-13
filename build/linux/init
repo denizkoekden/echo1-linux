@@ -1,0 +1,25 @@
+#!/bin/sh
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin HOME=/root TERM=vt100
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs dev /dev 2>/dev/null
+mkdir -p /dev/pts /run /tmp
+mount -t devpts devpts /dev/pts
+mount -t debugfs debugfs /sys/kernel/debug
+mount -t tmpfs tmpfs /tmp
+hostname echo1
+sleep 3
+# eMMC (mmc2 im DT) gegen versehentliches Schreiben sperren
+for d in /sys/block/mmcblk*; do
+	[ "$(cat $d/device/type 2>/dev/null)" = MMC ] || continue
+	for n in /dev/${d##*/}*; do blockdev --setro $n; done
+done
+echo
+echo "=== ECHO1 MAINLINE $(uname -r) ==="
+cat /proc/device-tree/model; echo
+free | head -2
+for d in /sys/block/mmcblk*; do
+	echo "${d##*/} type=$(cat $d/device/type 2>/dev/null) name=$(cat $d/device/name 2>/dev/null) sectors=$(cat $d/size) ro=$(cat $d/ro)"
+done
+echo "=== READY ==="
+while :; do setsid cttyhack sh -l; sleep 1; done
