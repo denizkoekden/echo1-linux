@@ -230,11 +230,12 @@ def main():
                     d = read(fd, 0.05)
                     if d:
                         log.write(d)
-                        tail = (tail + d)[-400:]
+                        tail += d  # erst suchen, dann kürzen: nach einem Befehl kommt viel auf einmal
                         if OWN.search(tail) and not os.path.exists(os.path.join(os.path.dirname(cmds), ".autostart")):
                             stop_until, tail = time.time() + 12, b""
                         if b"uboot > " in tail:
                             stop_until = 0
+                        tail = tail[-400:]
                     now = time.time()
                     if now < stop_until and now - last > 0.2:
                         write(fd, b" ")
