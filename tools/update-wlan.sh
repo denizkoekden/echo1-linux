@@ -7,7 +7,7 @@
 set -eo pipefail
 cd "$(dirname "$0")/.."
 H=${1:?Adresse fehlt}; F=${2:-techo5/techo5-dot/build/techo5-doppler-rootfs.tar.gz}
-S() { ssh -i "${KEY:-$HOME/.ssh/id_ed25519}" -p "${PORT:-22}" $SSHOPT -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=8 -o ServerAliveInterval=5 \
+S() { ssh -i "${KEY:-$HOME/.ssh/id_ed25519}" -p "${PORT:-22}" $SSHOPT -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8 -o ServerAliveInterval=5 \
 	-o ServerAliveCountMax=3 "root@$H" "PATH=/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin; $1"; }
 Z=/data/techo5-linux/update.tar.gz
 
