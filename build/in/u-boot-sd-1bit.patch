@@ -183,3 +183,15 @@ new file mode 100644
  /******************************************************************************
   * Routine: watchdog_init
   * Description: Shut down watch dogs
+diff --git a/board/ti/lab126/evm.h b/board/ti/lab126/evm.h
+--- a/board/ti/lab126/evm.h
++++ b/board/ti/lab126/evm.h
+@@ -214,7 +214,7 @@
+ 	MUX_VAL(CP(UART1_TX),		(IDIS | PTD | DIS | M0)) /*UART1_TX*/\
+ 	MUX_VAL(CP(UART1_RTS),		(IDIS | PTD | DIS | M0)) /*UART1_RTS*/\
+ 	MUX_VAL(CP(UART1_CTS),		(IEN  | PTU | DIS | M0)) /*UART1_CTS*/\
+-	MUX_VAL(CP(UART1_RX),		(IEN  | PTD | DIS | M0)) /*UART1_RX*/\
++	MUX_VAL(CP(UART1_RX),		(IEN  | PTU | EN  | M0)) /*UART1_RX*/\
+ 	MUX_VAL(CP(MCBSP4_CLKX),	(IDIS | PTD | DIS | M4)) /*GPIO_152*/\
+ 								 /* - LCD_INI*/\
+ 	MUX_VAL(CP(MCBSP4_DR),		(IDIS | PTD | DIS | M4)) /*GPIO_153*/\

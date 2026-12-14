@@ -20,6 +20,8 @@ if [ ! -f in/src.tar ]; then
 	git -C u-boot-echo archive -o "$PWD/in/src.tar" e1ab9145d5b7f320644a8235980c22603e7a9c7a
 fi
 $D run --rm --network none -v "$PWD/in:/in:ro" -v "$O/uboot:/out" echo1-uboot bash /in/build.sh > "$O/uboot.log" 2>&1 || { tail -20 "$O/uboot.log"; exit 1; }
+# For main-A, Amazon's U-Boot starts ours like a kernel
+run -v "$O/uboot:/u" echo1-linux mkimage -A arm -O linux -T kernel -C none -a 0x83000000 -e 0x83000000 -n techo5-uboot -d /u/misto_int1bit/u-boot.bin /u/uImage >/dev/null
 
 echo "== Kernel"
 run -v "$PWD/dl:/dl:ro" echo1-linux bash -c 'cd /src; [ -d linux-7.4-rc6 ] || tar -xzf /dl/linux-7.4-rc6.tar.gz; [ -d busybox-1.37.0 ] || tar -xjf /dl/busybox-1.37.0.tar.bz2'

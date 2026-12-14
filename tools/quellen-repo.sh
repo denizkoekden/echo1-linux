@@ -5,9 +5,9 @@ set -eo pipefail
 cd "$(dirname "$0")/.."; Z=quellen-repo; mkdir -p $Z
 LISTE="build/all.sh build/SHA256SUMS build/in/build.sh build/in/u-boot-sd-1bit.patch build/docker-uboot/Dockerfile build/docker-linux/Dockerfile
 build/linux/init build/linux/emmc-backup.sh build/linux74/build.sh build/linux74/config.sh build/linux74/dts build/linux74/patches build/wlan/build.sh
-build/dspmod/alsaleer.sh build/dspmod/bau.sh build/dspmod/build.sh build/dspmod/cm.sh build/dspmod/codec.sh build/dspmod/dl.sh build/dspmod/dlapp.sh build/dspmod/dsplink.sh
+build/dspmod/alsaleer.sh build/dspmod/bau.sh build/dspmod/build.sh build/dspmod/cm.sh build/dspmod/codec.sh build/dspmod/dl.sh build/dspmod/dlapp.sh build/dspmod/dsplink.sh build/dspmod/drv_user.inc
 build/dspmod/lpm.sh build/dspmod/mkkbuild.py build/dspmod/port74.py build/dspmod/cmem build/dspmod/lpm_omap3530 build/dspmod/stockabi
-build/dsptest build/chroot/alsaleer.c tools"
+build/dsptest build/chroot/alsaleer.c build/installer-test tools"
 for o in build tools; do rm -rf "${Z:?}/$o"; done
 rsync -aR --exclude __pycache__ --exclude .DS_Store --exclude tools/kx/kx --exclude tools/ramtest/ramtest --exclude tools/wlscan/wlscan $LISTE $Z/
 cd $Z
