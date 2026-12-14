@@ -3,11 +3,11 @@
 # update-wlan.sh <adresse> [rootfs.tar.gz]: neues Image über SSH in den freien Slot, Neustart, warten bis der Slot "good" ist.
 # Braucht am Echo den Schalter SSH und einen hinterlegten Schlüssel (docs/install-doppler.md in techo5-dot). Kernel, Initrd und
 # U-Boot in /data/boot gibt es nur einmal: dieses Skript fasst sie nicht an.
-# KEY=<schlüssel>, NUR_PRUEFEN=1 (nur Zustand zeigen)
+# KEY=<schlüssel>, PORT=<port>, NUR_PRUEFEN=1 (nur Zustand zeigen), SSHOPT (weitere Optionen für ssh)
 set -eo pipefail
 cd "$(dirname "$0")/.."
 H=${1:?Adresse fehlt}; F=${2:-techo5/techo5-dot/build/techo5-doppler-rootfs.tar.gz}
-S() { ssh -i "${KEY:-$HOME/.ssh/id_ed25519}" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=8 -o ServerAliveInterval=5 \
+S() { ssh -i "${KEY:-$HOME/.ssh/id_ed25519}" -p "${PORT:-22}" $SSHOPT -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=8 -o ServerAliveInterval=5 \
 	-o ServerAliveCountMax=3 "root@$H" "PATH=/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin; $1"; }
 Z=/data/techo5-linux/update.tar.gz
 
