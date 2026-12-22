@@ -10,8 +10,11 @@ export DOCKER="$D" VOLUME="$V"
 run() { $D run --rm --network none -v "$V:/src" "$@"; }
 
 (cd dl && if command -v sha256sum >/dev/null; then sha256sum -c ../SHA256SUMS; else shasum -a 256 -c ../SHA256SUMS; fi)
-$D image inspect echo1-uboot >/dev/null 2>&1 || $D build -t echo1-uboot docker-uboot
-$D image inspect echo1-linux >/dev/null 2>&1 || $D build -t echo1-linux docker-linux
+# A saved image (docker-images/, docker save | gzip) comes first: ubuntu:18.04 and its packages may be gone one day.
+for i in uboot linux; do
+	$D image inspect echo1-$i >/dev/null 2>&1 && continue
+	if [ -f docker-images/echo1-$i.tar.gz ]; then $D load -q -i docker-images/echo1-$i.tar.gz; else $D build -t echo1-$i docker-$i; fi
+done
 mkdir -p "$O/uboot" "$O/linux74" "$O/dspmod" "$O/doppler"
 
 echo "== U-Boot"
