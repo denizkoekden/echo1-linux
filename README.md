@@ -14,7 +14,7 @@ eMMC at each boot.
 
 The eMMC stays read-only, except when TECHO5 is installed on it. The installer, `techo5-install`, and the
 [instructions](https://github.com/denizkoekden/techo5-dot/blob/doppler/docs/install-doppler.md) are in the techo5-dot fork. It
-makes a backup first, writes to the system partition Fire OS isn't using and moves the start marker, and stops where a unit
+makes a backup first, writes to the system partition Amazon's system isn't using and moves the start marker, and stops where a unit
 doesn't look like mine. I tested it in QEMU with a copy of my unit's eMMC, not on a second Echo.
 
 ## What is where
